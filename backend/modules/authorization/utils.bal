@@ -32,15 +32,24 @@ public isolated function hasPermission(string[] requiredRoles, string[] userRole
     return requiredRoles.every(role => userRolesReadOnly.indexOf(role) !is ());
 }
 
-# Check whether any of the user's groups matches the configured sales preview role.
+# Check whether the user is a member of the given sales preview role.
 # Only an explicit membership counts, admins do not get preview access implicitly.
-# An unset (empty) preview role never matches anyone.
+# An unset (empty or blank) preview role never matches anyone.
+#
+# + previewRole - The configured preview role name
+# + userRoles - Groups of the user
+# + return - True if the preview role is set and the user belongs to it
+public isolated function isPreviewRoleMember(string previewRole, string[] userRoles) returns boolean {
+    string role = previewRole.trim();
+    return role != "" && hasPermission([role], userRoles);
+}
+
+# Check whether the user is a member of the configured sales preview role.
 #
 # + userRoles - Groups of the user
 # + return - True if the preview role is configured and the user belongs to it
 public isolated function hasPreviewAccess(string[] userRoles) returns boolean {
-    string previewRole = authorizedRoles.previewRole.trim();
-    return previewRole != "" && hasPermission([previewRole], userRoles);
+    return isPreviewRoleMember(authorizedRoles.previewRole, userRoles);
 }
 
 # Check if the requesting user has admin access.
