@@ -58,7 +58,8 @@ service http:InterceptableService / on new http:Listener(9090) {
     # + return - App information
     resource function get app\-info() returns types:AppInfo|http:InternalServerError => appInfo;
 
-    # Retrieve the App privileges of the logged in user.
+    # Retrieve the App privileges of the logged in user. The sales preview privilege is returned only
+    # when the user is explicitly a member of the configured preview role (admins do not get it implicitly).
     #
     # + ctx - Request object
     # + return - Internal Server Error or Employee Privileges object
@@ -80,6 +81,9 @@ service http:InterceptableService / on new http:Listener(9090) {
         }
         if authorization:hasPermission([authorization:authorizedRoles.analyticsViewerRole], userGroups) {
             privileges.push(authorization:ANALYTICS_VIEWER_PRIVILEGE);
+        }
+        if authorization:hasPreviewAccess(userGroups) {
+            privileges.push(authorization:SALES_PREVIEW_PRIVILEGE);
         }
         return privileges;
     }
