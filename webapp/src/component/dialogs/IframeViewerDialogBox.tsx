@@ -33,7 +33,7 @@ import { useAppDispatch, useAppSelector, RootState } from "@slices/store";
 import { getBlockedIframeUrls } from "@slices/pageSlice/page";
 import { verifyLinkPreview, resetPreviewStatus } from "@slices/previewSlice/preview";
 import { logAnalyticsEvent } from "@slices/analyticsSlice/analytics";
-import { CONTENT_STATE_IDLE, IS_SMART_SEARCH_ENABLED } from "@config/constant";
+import { CONTENT_STATE_IDLE, CONTENT_STATE_FAILED, IS_SMART_SEARCH_ENABLED } from "@config/constant";
 import { isGoogleDriveFolderLink } from "@utils/utils";
 import { FILETYPE, CONTENT_SUBTYPE } from "@utils/types";
 import { useContentTracker } from "../../hooks/useContentTracker";
@@ -118,7 +118,10 @@ const IframeViewerDialogBox: React.FC<ExtendedIframeViewerDialogBoxProps> = ({
     link?.includes("drive.google.com") || link?.includes("docs.google.com");
 
   const isLmsContent = normalizedContentType === FILETYPE.Lms;
-  const isLocalBlocked = isBlockedUrl(link);
+  // The blocklist is only enforced here. If it could not be loaded, treat the
+  // link as blocked rather than letting it through to the preview check.
+  const isBlocklistUnavailable = blockedUrlsState === CONTENT_STATE_FAILED;
+  const isLocalBlocked = isBlocklistUnavailable || isBlockedUrl(link);
   const shouldCropIframe =
     contentType === FILETYPE.External_Link &&
     (contentSubtype === CONTENT_SUBTYPE.Pdf || contentSubtype === CONTENT_SUBTYPE.Video);
