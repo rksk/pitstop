@@ -33,7 +33,7 @@ import { useAppDispatch, useAppSelector, RootState } from "@slices/store";
 import { getBlockedIframeUrls } from "@slices/pageSlice/page";
 import { verifyLinkPreview, resetPreviewStatus } from "@slices/previewSlice/preview";
 import { logAnalyticsEvent } from "@slices/analyticsSlice/analytics";
-import { CONTENT_STATE_IDLE, CONTENT_STATE_FAILED, IS_SMART_SEARCH_ENABLED } from "@config/constant";
+import { CONTENT_STATE_IDLE, IS_SMART_SEARCH_ENABLED } from "@config/constant";
 import { isGoogleDriveFolderLink } from "@utils/utils";
 import { FILETYPE, CONTENT_SUBTYPE } from "@utils/types";
 import { useContentTracker } from "../../hooks/useContentTracker";
@@ -225,10 +225,7 @@ const IframeViewerDialogBox: React.FC<ExtendedIframeViewerDialogBoxProps> = ({
   }
 
   useEffect(() => {
-    if (
-      blockedUrlsState === CONTENT_STATE_IDLE ||
-      blockedUrlsState === CONTENT_STATE_FAILED
-    ) {
+    if (blockedUrlsState === CONTENT_STATE_IDLE) {
       dispatch(getBlockedIframeUrls());
     }
   }, [dispatch, blockedUrlsState]);
