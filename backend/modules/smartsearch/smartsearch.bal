@@ -23,6 +23,7 @@ import ballerina/http;
 import ballerina/lang.regexp;
 import ballerina/lang.runtime;
 import ballerina/log;
+import ballerina/random;
 import ballerina/task;
 import ballerina/time;
 import ballerina/url;
@@ -2419,6 +2420,15 @@ class SourceRefreshJob {
     }
 }
 
+# When a heavy periodic job first runs: a few minutes after startup plus a random extra, so copies of the backend that
+# start together (a scale-out or a rolling deploy) do not all begin the same work at the same moment.
+#
+# + return - The time of the first run
+isolated function firstJobRunTime() returns time:Civil {
+    decimal delay = JOB_START_DELAY_SECONDS + <decimal>random:createDecimal() * JOB_START_JITTER_SECONDS;
+    return time:utcToCivil(time:utcAddSeconds(time:utcNow(), delay));
+}
+
 function init() {
     if !smartSearchEnabled {
         return;
@@ -2441,7 +2451,8 @@ function init() {
     }
     // A scheduling failure must not stop the backend from starting
     task:JobId|task:Error scheduled =
-        task:scheduleJobRecurByFrequency(new IndexReconciliationJob(), RECONCILE_INTERVAL_SECONDS);
+        task:scheduleJobRecurByFrequency(new IndexReconciliationJob(), RECONCILE_INTERVAL_SECONDS,
+                startTime = firstJobRunTime());
     if scheduled is task:Error {
         log:printError("Smart Search: could not schedule the periodic index reconciliation job", scheduled);
     }
@@ -2451,12 +2462,14 @@ function init() {
         log:printError("Smart Search: could not schedule the reservation reconciliation job", reservationScheduled);
     }
     task:JobId|task:Error sweepScheduled =
-        task:scheduleJobRecurByFrequency(new OrphanSweepJob(), ORPHAN_SWEEP_INTERVAL_SECONDS);
+        task:scheduleJobRecurByFrequency(new OrphanSweepJob(), ORPHAN_SWEEP_INTERVAL_SECONDS,
+                startTime = firstJobRunTime());
     if sweepScheduled is task:Error {
         log:printError("Smart Search: could not schedule the orphan sweep job", sweepScheduled);
     }
     task:JobId|task:Error refreshScheduled =
-        task:scheduleJobRecurByFrequency(new SourceRefreshJob(), sourceCheckIntervalSeconds());
+        task:scheduleJobRecurByFrequency(new SourceRefreshJob(), sourceCheckIntervalSeconds(),
+                startTime = firstJobRunTime());
     if refreshScheduled is task:Error {
         log:printError("Smart Search: could not schedule the change check job", refreshScheduled);
     }
