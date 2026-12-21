@@ -57,6 +57,9 @@
     adminRole = "<Asgardeo role mapped to this application role>"
     employeeRole  = "<Asgardeo role mapped to this application role>"
     analyticsViewerRole = "<Asgardeo role that can only view the analytics dashboard>"
+    # Optional. Asgardeo role whose members get the sales preview privilege. Admins do not get it implicitly.
+    # Leave out or set to "" to disable.
+    previewRole = "<Asgardeo role for users who can see preview features>"
 ```
 
 ## Execute

@@ -65,6 +65,8 @@ public type AppRoles record {|
     string employeeRole;
     # Analytics viewer role name
     string analyticsViewerRole;
+    # Sales preview role name. Empty (the default) disables the preview privilege for everyone
+    string previewRole = "";
 |};
 
 # User profile details extracted from the JWT token.

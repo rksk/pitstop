@@ -27,3 +27,5 @@ public const REQUESTED_BY_USER_PROFILE = "requestedByUserProfile";
 public const EMPLOYEE_PRIVILEGE = 987;
 public const SALES_ADMIN_PRIVILEGE = 537;
 public const ANALYTICS_VIEWER_PRIVILEGE = 612;
+// Grants early access to features that are still in preview.
+public const SALES_PREVIEW_PRIVILEGE = 741;
