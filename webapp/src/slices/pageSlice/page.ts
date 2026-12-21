@@ -1585,6 +1585,16 @@ export const getBlockedIframeUrls = createAsyncThunk(
           reject(resp);
         });
     });
+  },
+  {
+    // The list is shared by every iframe viewer on the page. Fetch it once per
+    // session: skip while a request is in flight and after it has settled, so
+    // many viewers mounting together (or a failed request) cannot trigger
+    // repeated calls.
+    condition: (_, { getState }) => {
+      const { page } = getState() as { page: { blockedUrlsState: string } };
+      return page.blockedUrlsState === CONTENT_STATE_IDLE;
+    },
   }
 );
 

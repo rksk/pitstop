@@ -118,7 +118,10 @@ const IframeViewerDialogBox: React.FC<ExtendedIframeViewerDialogBoxProps> = ({
     link?.includes("drive.google.com") || link?.includes("docs.google.com");
 
   const isLmsContent = normalizedContentType === FILETYPE.Lms;
-  const isLocalBlocked = isBlockedUrl(link);
+  // The blocklist is only enforced here. If it could not be loaded, treat the
+  // link as blocked rather than letting it through to the preview check.
+  const isBlocklistUnavailable = blockedUrlsState === CONTENT_STATE_FAILED;
+  const isLocalBlocked = isBlocklistUnavailable || isBlockedUrl(link);
   const shouldCropIframe =
     contentType === FILETYPE.External_Link &&
     (contentSubtype === CONTENT_SUBTYPE.Pdf || contentSubtype === CONTENT_SUBTYPE.Video);
@@ -225,10 +228,7 @@ const IframeViewerDialogBox: React.FC<ExtendedIframeViewerDialogBoxProps> = ({
   }
 
   useEffect(() => {
-    if (
-      blockedUrlsState === CONTENT_STATE_IDLE ||
-      blockedUrlsState === CONTENT_STATE_FAILED
-    ) {
+    if (blockedUrlsState === CONTENT_STATE_IDLE) {
       dispatch(getBlockedIframeUrls());
     }
   }, [dispatch, blockedUrlsState]);

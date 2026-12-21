@@ -45,6 +45,14 @@ const int BACKFILL_RESERVATION_TTL_SECONDS = 30 * 60;
 
 const decimal RECONCILE_INTERVAL_SECONDS = 6 * 60 * 60;
 
+// The heavy periodic jobs (index reconcile, orphan sweep, change check) first run this long after the backend starts,
+// plus a random extra of up to JOB_START_JITTER_SECONDS. Every copy of the backend runs each job when it starts, so
+// without this a scale-out or a rolling deploy starts several copies of the same work in the same minute, on
+// processes that are still warming up.
+const decimal JOB_START_DELAY_SECONDS = 5 * 60;
+
+const decimal JOB_START_JITTER_SECONDS = 10 * 60;
+
 // How often reserved (in-flight) content gets actively re-checked, so a finished item is
 // recognized promptly instead of sitting reserved until its TTL expires.
 const decimal RESERVATION_RECONCILE_INTERVAL_SECONDS = 60;
